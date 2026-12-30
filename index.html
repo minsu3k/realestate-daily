@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부동산 시세</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#0e1015);--card:light-dark(#fff,#181b23);--ink:light-dark(#14161c,#eceef3);--mute:light-dark(#5c616d,#a0a6b4);--line:light-dark(#dfe0e3,#2b303c);--up:light-dark(#c8281c,#ff8578);--dn:light-dark(#1d56cf,#86acff);--upb:light-dark(#fdebe9,#3a1b19);--dnb:light-dark(#e8effd,#182644);--ask:light-dark(#b86200,#f0a040);--dot:light-dark(#8a909e,#7d8494);--band:#14161c;--kb:light-dark(#b86200,#c77a1e);--nv:light-dark(#0a8f4d,#1f9d61);--hg:light-dark(#7a3fd0,#9a6cf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-text-size-adjust:100%}
+.num{font-family:"Red Hat Display","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,3vw)}
+header{background:var(--band);color:#fff;padding:22px 0 26px}
+header p{margin:0;color:#b3b8c4;font-size:14px}
+h1{font:800 clamp(28px,6.4vw,46px)/1.15 "Red Hat Display","Noto Sans KR",sans-serif;margin:8px 0 18px;text-wrap:balance}
+#ov{display:grid;gap:2px}
+#ov a{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.6em;gap:12px;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500;border-top:1px solid #2d313c}
+#ov a:hover{background:#20242e}
+#ov .t{position:relative;height:16px}#ov .t::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:#565c6a}
+#ov .t i{position:absolute;top:0;height:16px}
+#ov b{text-align:right;font-size:18px}
+.u{color:var(--up)}.d{color:var(--dn)}header .u{color:#ff8578}header .d{color:#86acff}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px}
+.find{position:relative;flex:1 1 260px}
+input{width:100%;min-height:46px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;padding:0 14px}
+input::placeholder{color:var(--mute)}
+#res{position:absolute;inset:52px 0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;max-height:320px;overflow:auto}
+#res div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px}#res small{display:block;color:var(--mute);font-size:13px}#res p{margin:0;padding:10px;font-size:14px;color:var(--mute)}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Noto Sans KR",sans-serif;padding:0 14px;cursor:pointer;flex:none}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.seg button{padding:0 clamp(10px,3vw,14px)}@media(max-width:520px){.seg{flex:1 1 100%}.seg button{flex:1}}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:is(button,input,a,summary):focus-visible{outline:3px solid var(--ask);outline-offset:2px}
+main{padding:18px 0 48px}
+#list{display:grid;gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,2.4vw,24px);scroll-margin-top:130px}
+.hd{display:flex;align-items:flex-start;gap:10px}.hd>div{flex:1}
+h2{font-size:clamp(18px,4.8vw,21px);line-height:1.3;margin:0}.ad{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.chg{font-size:clamp(21px,5.6vw,26px);font-weight:800;line-height:1.2;text-align:right}.chg small{display:block;font:400 13px "Noto Sans KR",sans-serif;color:var(--mute)}
+.x{width:44px;padding:0;font-size:20px;border-color:transparent;color:var(--mute);margin:-6px -8px 0 0}.x:hover{color:var(--ink);border-color:var(--line)}
+.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 0;border-block:1px solid var(--line)}
+.fg div{padding:10px 12px;border-left:1px solid var(--line);font-size:13px;color:var(--mute)}.fg div:first-child{border:0;padding-left:0}
+.fg b{display:block;font-size:clamp(17px,4.6vw,24px);font-weight:800;color:var(--ink);line-height:1.35}
+.two{display:grid;gap:18px;margin-top:14px}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}.leg i{display:inline-block;margin-right:5px;vertical-align:middle}
+.ch{position:relative;height:220px;margin-top:6px}.ch svg{width:100%;height:100%;display:block;touch-action:pan-y}
+.ch text{font:500 12px "Red Hat Display","Noto Sans KR",sans-serif;fill:var(--mute)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.45;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+h3{font-size:16px;margin:0 0 4px}
+.nw{list-style:none;margin:0;padding:0}.nw li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.tag{align-self:start;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}.tag.u{background:var(--upb)}.tag.d{background:var(--dnb)}
+.nw a{display:inline-block;color:var(--mute);font-size:13px;text-underline-offset:3px;padding:3px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mute)}summary::before{content:"▸";margin-right:6px}details[open] summary::before{content:"▾"}
+.tb{max-height:260px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+.nh{margin-top:18px}.cmp .leg{margin-bottom:4px}
+.cmp h3 small{font-weight:400;color:var(--mute);font-size:13px}.say{margin:4px 0 10px;font-size:15px}
+.ct{table-layout:fixed;font-size:14px}.ct tr>:first-child{width:21%}.ct th,.ct td{padding:9px 6px 9px 0}.ct i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.ct b{font-weight:700}.ct small{display:block;color:var(--mute);font-size:12px;line-height:1.4}.ct tr:first-child>*{border-top:0;color:var(--ink);font-weight:700}
+.sz{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin-top:12px;max-width:560px}
+.sz button{display:grid;justify-items:start;gap:0;padding:8px 9px;line-height:1.35;font-size:14px;text-align:left}.sz small{color:var(--mute);font-size:12px}.sz button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.sz .u,.sz .d{font-weight:700;font-size:13px}
+#who{margin-bottom:16px}#who button{background:transparent;color:#fff;border-color:#565c6a}#who button[aria-pressed=true]{background:#fff;color:#14161c;border-color:#fff}
+#ov small{display:block;font-size:13px;font-weight:400;color:#b3b8c4}
+#lock{padding-top:18vh;max-width:640px}#lock p{color:var(--mute)}
+#emp{text-align:center;padding:48px 16px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;font-size:15px;max-width:calc(100% - 32px)}
+#toast button{background:transparent;color:inherit;border-color:currentColor}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding:16px 0 40px}footer p{margin:0 0 6px;max-width:68ch}
+</style>
+</head>
+<body>
+<div id="lock" class="wrap" hidden><h1>전용 링크로 열어 주세요</h1><p>이 페이지는 받은 링크로 열어야 내용이 보입니다. 한 번 열면 이 브라우저에서는 다음부터 바로 보입니다.</p></div>
+<header class="app" hidden><div class="wrap">
+<div class="seg" id="who" role="group" aria-label="볼 목록"><button data-w="남편">남편 목록</button><button data-w="아내">아내 목록</button></div>
+<p>부동산 시세 리포트 · <span id="day"></span></p>
+<h1 id="ttl">관심 단지 시세</h1>
+<nav id="ov" aria-label="단지별 KB시세 변동률"></nav>
+</div></header>
+<div class="bar app" hidden><div class="wrap">
+<div class="find"><input id="q" type="search" autocomplete="off" aria-label="추가할 단지 검색" placeholder="전국 단지명 검색해서 추가"><div id="res" hidden></div></div>
+<div class="seg" id="per" role="group" aria-label="변동 기간"><button data-n="1">1개월</button><button data-n="3">3개월</button><button data-n="12">1년</button><button data-n="60">5년</button><button data-n="120">10년</button></div>
+</div></div>
+<main class="wrap app" hidden><p id="net" class="note" role="status" hidden>저장된 목록을 불러오지 못해 마지막 수집 때 목록을 보여 줍니다.</p><div id="list"></div><p id="emp" hidden>관심 단지가 없습니다. 위에서 단지명을 검색해 추가하세요.</p></main>
+<footer class="wrap app" hidden>
+<p id="err" hidden></p>
+<p>큰 변동률은 KB시세 기준입니다. 평형은 전용면적으로 묶었고, KB시세는 그중 세대수가 가장 많은 타입의 값입니다. KB시세의 70%보다 싼 매물은 잘못 올라온 값일 수 있어 가장 싼 매물에서 뺐습니다.</p>
+<p>네이버 시세는 네이버 검색의 단지 정보(한국부동산원 시세)입니다. 지난 값을 주지 않아 수집을 시작한 달부터 쌓습니다. 입주 전 실거래는 분양권·입주권 거래입니다.</p>
+<p>뉴스는 구글 뉴스와 네이버 뉴스에서 찾아 AI가 기사 본문을 읽고 요약했습니다. 호재·악재 구분과 시세와의 관계는 추정입니다.</p>
+</footer>
+<div id="toast" role="status" hidden></div>
+<script>
+(async()=>{
+// 단지·시세는 암호문(SEALED)으로만 공개한다. 열쇠는 전용 링크(#k=배포ID&u=h|w)에 있고 주소의 # 뒤라 서버로 전송되지 않는다.
+// 한 번 열면 이 브라우저가 기억해서 다음부터는 일반 주소로도 열린다
+const SEALED='Q8/j5t7eRYwNmZRo7o4YqOouKd66yODPDFZXg83NF4WYqWfb/1kPNxqKv1p7g+sxF1v5KRUtX6R+7mRedgTv7Nr6kymzGCxTGXO86BDxwNSbiaACDwOOoz9K',HASH=new URLSearchParams(location.hash.slice(1)),good=k=>/^[\w-]{20,}$/.test(k||'')&&k;
+const mem={get:k=>{try{return localStorage.getItem('re-'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('re-'+k,v)}catch{}}};
+const unseal=async k=>{try{
+ const b=Uint8Array.from(atob(SEALED),c=>c.charCodeAt(0)),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('realestate-daily:'+k));
+ const key=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))}catch{return null}};
+let KEY='',DATA=null;
+for(const k of new Set([good(HASH.get('k')),good(mem.get('k'))]))if(k&&(DATA=await unseal(k))){KEY=k;break}
+window.onhashchange=()=>location.reload();
+if(!DATA){document.getElementById('lock').hidden=false;return}
+mem.set('k',KEY);if(HASH.get('u'))mem.set('u',HASH.get('u'));
+document.querySelectorAll('.app').forEach(e=>e.hidden=false);
+const ALL=DATA.apts,WHO=['남편','아내'],YEAR=DATA.updated.slice(0,4);
+const API=location.hostname==='localhost'?'/api':`https://script.google.com/macros/s/${KEY}/exec`;
+const group=L=>Object.fromEntries(WHO.map(w=>[w,L.filter(x=>x.who===w).map(x=>({no:String(x.no),name:x.name,addr:x.addr,k:+x.size}))]));
+let who=(HASH.get('u')||mem.get('u'))==='w'?'아내':'남편',N=3,lists=group(DATA.list),saving=0,queue=Promise.resolve();
+const failed=new Set(),loading=new Set();
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eok=v=>(+(v/10000).toFixed(2))+'억',raw=n=>ALL.find(a=>a.no===n),view=(a,k)=>({...a,...[...a.sizes].sort((x,y)=>Math.abs(x.k-k)-Math.abs(y.k-k))[0]}),by=n=>view(raw(n),lists[who].find(m=>m.no===n).k),ym=m=>m.slice(0,4)+'.'+m.slice(4),PN={1:'1개월',3:'3개월',12:'1년',60:'5년',120:'10년'};
+// 행: [월, KB, 호갱노노 실거래 평균(거래 있는 달만), 거래 건수, [거래가]]
+const win=(a,n)=>a.ms.slice(-n-1);
+const diff=(a,i,n)=>{const w=win(a,n).filter(m=>m[i]),s=w[0],e=w.at(-1);return s&&s!==e?{p:(e[i]-s[i])/s[i]*100,v:e[i]-s[i],from:s[0]!==win(a,n)[0][0]||a.ms.length<=n?s[0]:''}:{p:0,v:0,from:'',na:!s}};
+const cls=p=>Math.abs(p)<.05?'':p>0?'u':'d',sg=p=>Math.abs(p)<.05?'0%':(p>0?'▲ ':'▼ ')+Math.abs(p).toFixed(1)+'%';
+
+const pc=d=>d.na?'–':sg(d.p);
+const kbNow=a=>[...a.ms].reverse().find(m=>m[1])?.[1],won=v=>v?eok(v):'없음';
+const lowest=a=>{const c=[['KB',a.kb],['네이버',a.nv]].filter(x=>x[1]?.ask&&!x[1].odd).map(x=>[x[0],x[1].ask[0]]),m=Math.min(...c.map(x=>x[1]));return c.length&&[c.filter(x=>x[1]===m).map(x=>x[0]).join('·'),m]};
+const sizes=a=>`<div class="sz" role="group" aria-label="평형 선택">${a.sizes.map(s=>{const d=diff(s,1,N);return `<button data-s="${a.no}/${s.k}" aria-pressed="${s.k===a.k}"><b>${s.k}㎡</b><small>${s.py}평</small><span class="num">${won(kbNow(s))}</span><span class="num ${cls(d.p)}">${pc(d)}</span></button>`}).join('')}</div>`;
+
+function cmp(a){
+ const K=a.kb,V=a.nv,h=[...a.ms].reverse().find(m=>m[2]),hd=diff(a,2,N),kd=diff(a,1,N),kb=kbNow(a),low=lowest(a),g=low&&kb?(low[1]-kb)/kb*100:0,tr=win(a,N).filter(m=>m[2]),few=tr.length&&Math.min(tr[0][3],tr.at(-1)[3])<3;
+ const ch=d=>`<b class="num ${cls(d.p)}">${pc(d)}</b>`,rg=(l,h)=>`<span class="num">${eok(l)}</span>~<span class="num">${eok(h)}</span>`,no=t=>`<small>${t}</small>`;
+ const none=no(a.live?'다음 수집 때':'자료 없음'),hs=V?Object.keys(V.h).sort().filter(m=>m>=win(a,N)[0][0]):[],nvd=!V?none:hs.length<2?no(ym(hs[0]||Object.keys(V.h)[0])+'부터 기록'):ch({p:(V.h[hs.at(-1)]/V.h[hs[0]]-1)*100})+no(ym(hs[0])+'부터');
+ return `<section class="cmp"><h3>세 곳 시세 비교 <small>전용 ${a.k}㎡</small></h3>
+ ${low&&kb?`<p class="say">가장 싼 매물은 <b class="num">${eok(low[1])}</b>으로, KB시세 <b class="num">${eok(kb)}</b>보다 <b>${Math.abs(g).toFixed(0)}% ${g<0?'쌉니다':'비쌉니다'}</b>.</p>`:''}
+ <table class="ct"><tr><td></td><th scope="col"><i style="background:var(--kb)"></i>KB</th><th scope="col"><i style="background:var(--nv)"></i>네이버</th><th scope="col"><i style="background:var(--hg)"></i>호갱노노</th></tr>
+ <tr><th scope="row">시세</th><td><b class="num">${won(kb)}</b>${K.lo?no(rg(K.lo,K.hi)):''}</td><td>${V?`<b>${rg(V.lo,V.hi)}</b>${no('한국부동산원')}`:none}</td><td>${!h?none:`<b class="num">${eok(h[2])}</b>`+no(`${h[0].slice(0,4)===YEAR?'':h[0].slice(0,4)+'년 '}${+h[0].slice(4)}월 실거래 ${h[3]}건 평균`)}</td></tr>
+ <tr><th scope="row">가장 싼 매물</th><td><b class="num">${won(K.ask?.[0])}</b>${K.odd?no('너무 낮아 확인 필요'):''}</td><td>${V?`<b class="num">${eok(V.ask[0])}</b>${V.odd?no('너무 낮아 확인 필요'):''}`:none}</td><td>${no('조회 안 됨')}</td></tr>
+ <tr><th scope="row">매물 수</th><td class="num">${K.n}건</td><td class="num">${V?V.n+'건':none}</td><td>${no('조회 안 됨')}</td></tr>
+ <tr><th scope="row">${PN[N]} 변동</th><td>${ch(kd)}${kd.from?no(ym(kd.from)+'부터'):''}</td><td>${nvd}</td><td>${hd.v||hd.p?ch(hd)+(few?no('거래 적어 참고만'):'')+(hd.from?no(ym(hd.from)+'부터'):''):no('비교할 거래 없음')}</td></tr></table></section>`}
+
+function card(a){
+ const c=diff(a,1,N),r=diff(a,1,3),L=a.last,low=lowest(a),kb=kbNow(a),g=low&&L?low[1]-L.p:0,lk=[...a.ms].reverse().find(m=>m[1])?.[0];
+ return `<article id="c${a.no}"><div class="hd"><div><h2>${esc(a.name)}</h2></div>
+ <div class="chg num ${cls(c.p)}">${pc(c)}<small>${c.na?'KB시세 없음':`${c.from?ym(c.from)+'부터':PN[N]} ${c.v?(c.v>0?'+':'−')+eok(Math.abs(c.v)):'변동 없음'}`}</small></div><button class="x" data-x="${a.no}" aria-label="${esc(a.name)} 빼기">✕</button></div>
+ <p class="ad">${esc(a.addr)} · 전체 ${(+a.th).toLocaleString()}세대</p>
+ ${sizes(a)}
+ <div class="fg"><div>최근 실거래<b class="num">${!L&&a.live?"수집 전":won(L?.p)}</b>${L?`${L.ym&&L.ym.slice(0,4)!==YEAR?L.ym.slice(0,4)+'년 ':''}${L.d}${L.f?` · ${L.f}층`:''}`:a.live?'다음 수집 때':''}</div><div>가장 싼 호가<b class="num">${won(low&&low[1])}</b>${low?low[0]:''}${g?` · 실거래보다 ${eok(Math.abs(g))} ${g<0?'낮음':'높음'}`:''}</div><div>KB시세<b class="num">${won(kb)}</b>${lk?`${lk.slice(0,4)}년 ${+lk.slice(4)}월`:''}</div></div>
+ <div class="two"><div><div class="leg"><span><i style="width:16px;height:3px;background:var(--kb)"></i>KB시세</span><span><i style="width:16px;height:3px;background:var(--hg)"></i>실거래 월평균 (호갱노노)</span>${N<=12?'<span><i style="width:8px;height:8px;border-radius:50%;background:var(--dot)"></i>실거래</span><span>▲▼ 뉴스</span>':''}</div>
+ <div class="ch" data-c="${a.no}"><svg role="img" aria-label="${esc(a.name)} 시세 추이"></svg><div class="tip" hidden></div></div><p class="note" data-o="${a.no}"></p></div>
+ ${cmp(a)}</div>
+ <h3 class="nh">${r.na?'':`최근 3개월 ${cls(r.p)?r.p<0?'하락':'상승':'변동 없음'}, `}관련 뉴스</h3><ul class="nw">${a.news.map(n=>`<li><span class="tag ${n.t==='호재'?'u':'d'}">${n.t}</span><div>${esc(n.w)}<br><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.s)} · ${n.d.slice(5).replace('-','.')} · ${n.o} 뉴스</a></div></li>`).join('')||`<li><span></span><div>${a.live?'뉴스와 네이버·호갱노노 값은 PC가 다음에 수집할 때 채워집니다.':'최근 관련 뉴스를 찾지 못했습니다.'}</div></li>`}</ul>
+ <details><summary>월별 시세 표</summary><div class="tb"><table><tr><th>월</th><th>KB시세</th><th>실거래 평균</th><th>거래</th></tr>${win(a,Math.max(N,24)).reverse().map(m=>`<tr><td class="num">${ym(m[0])}</td><td class="num">${m[1]?eok(m[1]):'없음'}</td><td class="num">${m[2]?eok(m[2]):'없음'}</td><td class="num">${m[3]}건</td></tr>`).join('')}</table></div></details></article>`}
+
+function draw(box){
+ const a=by(box.dataset.c),svg=box.firstElementChild,W=box.clientWidth,H=box.clientHeight;if(!W)return;
+ const long=N>12,ms=win(a,long?N:24),n=ms.length,l=40,r=8,t=10,b=long?24:40;
+ const ok=ms.map(m=>long?[]:m[4].filter(v=>!m[1]||Math.abs(v/m[1]-1)<=.2)),cut=long?0:ms.reduce((s,m,i)=>s+m[4].length-ok[i].length,0);
+ const vs=[...ms.flatMap(m=>[m[1],m[2]].filter(Boolean)),...ok.flat()];if(!vs.length||n<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">표시할 시세가 없습니다</text>`;return}
+ const sp=Math.max(...vs)-Math.min(...vs),st=sp>200000?100000:sp>90000?50000:sp>45000?30000:20000;
+ const lo=Math.floor(Math.min(...vs)/st)*st,hi=Math.ceil(Math.max(...vs)/st)*st,x=i=>l+6+(W-l-r-6)*i/(n-1),y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));let s='';
+ for(let v=lo;v<=hi;v+=st)s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v/10000}억</text>`;
+ const ev=long?(n>70?24:12):6;ms.forEach((m,i)=>{if((n-1-i)%ev===0)s+=`<text x="${x(i)}" y="${H-4}" text-anchor="${i===n-1?'end':i?'middle':'start'}">${ym(m[0]).slice(2)}</text>`});
+ ok.forEach((v,i)=>v.forEach(p=>s+=`<circle cx="${x(i)}" cy="${y(p)}" r="3.5" fill="var(--dot)" stroke="var(--card)" stroke-width="1.5"/>`));
+ const path=(k,c)=>{let d='',on=0;ms.forEach((m,i)=>{if(m[k]){d+=(on?'L':'M')+x(i)+' '+y(m[k]);on=1}});s+=`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="2.25" stroke-linejoin="round"/>`};path(2,'hg');path(1,'kb');
+ if(!long)ms.forEach((m,i)=>{const k=[...new Set(a.news.filter(q=>q.d.slice(0,7).replace('-','')===m[0]).map(q=>q.t))];k.forEach((q,j)=>s+=`<text x="${x(i)+(j-(k.length-1)/2)*11}" y="${H-21}" text-anchor="middle" style="fill:var(--${q==='호재'?'up':'dn'})">${q==='호재'?'▲':'▼'}</text>`)});
+ svg.innerHTML=s+`<line class="cr" y1="${t}" y2="${H-b}" stroke="var(--mute)" visibility="hidden"/>`;
+ const first=ms.find(m=>m[1]);document.querySelector(`[data-o="${a.no}"]`).textContent=[!first?'KB시세가 없습니다.':a.ms.length<=N||first!==ms[0]?`KB시세는 ${ym(first[0])}부터 있습니다.`:'',cut?`KB시세와 20% 넘게 차이 나는 거래 ${cut}건은 점으로 표시하지 않았습니다.`:''].filter(Boolean).join(' ');
+ const tip=box.lastElementChild,cr=svg.querySelector('.cr');
+ svg.onpointermove=svg.onpointerdown=e=>{const X=e.clientX-box.getBoundingClientRect().left,i=Math.max(0,Math.min(n-1,Math.round((X-l-6)/(W-l-r-6)*(n-1)))),m=ms[i];
+  tip.hidden=false;tip.innerHTML=`${ym(m[0])}<br>KB시세 ${m[1]?eok(m[1]):'없음'}<br>${m[2]?`실거래 평균 ${eok(m[2])} (${m[3]}건)`:'실거래 없음'}`;
+  tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(i)-tip.offsetWidth/2))+'px';cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible')};
+ svg.onpointerleave=()=>{tip.hidden=true;cr.setAttribute('visibility','hidden')};
+}
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
+
+function render(){
+ const D=a=>diff(a,1,N).p,L=lists[who].filter(m=>raw(m.no)).map(m=>by(m.no)).sort((a,b)=>Math.abs(D(b))-Math.abs(D(a))),up=L.filter(a=>D(a)>=.05).length,dn=L.filter(a=>D(a)<=-.05).length;
+ const wait=lists[who].filter(m=>!raw(m.no));
+ $('ttl').textContent=wait.length&&!L.length?'시세를 불러오는 중입니다':!L.length?'관심 단지를 추가하세요':`${PN[N]} 동안 ${L.length}곳 ${up===L.length||dn===L.length?'모두 ':'중 '}${[dn&&(dn===L.length?'':dn+'곳 ')+'하락',up&&(up===L.length?'':up+'곳 ')+'상승'].filter(Boolean).join(', ')||'변동 없음'}`;
+ const mx=Math.max(1,...L.map(a=>Math.abs(D(a))));
+ $('ov').innerHTML=L.map(a=>{const p=D(a),w=Math.abs(p)/mx*50,f=diff(a,1,N).from;return `<a href="#c${a.no}" data-j="${a.no}"><span>${esc(a.name)}<small>전용 ${a.k}㎡${f?` · ${ym(f)}부터`:''}</small></span><span class="t"><i style="width:${w}%;${p<0?'right':'left'}:50%;background:${p<0?'#86acff':'#ff8578'};border-radius:${p<0?'4px 0 0 4px':'0 4px 4px 0'}"></i></span><b class="num ${cls(p)}">${pc(diff(a,1,N))}</b></a>`}).join('');
+ ro.disconnect();$('list').innerHTML=wait.map(m=>`<article id="c${m.no}"><div class="hd"><div><h2>${esc(m.name)}</h2><p class="ad">${failed.has(m.no)?'지금은 시세를 불러오지 못했습니다. PC가 다음에 수집할 때 표시됩니다.':'KB시세를 불러오는 중입니다…'}</p></div><button class="x" data-x="${m.no}" aria-label="${esc(m.name)} 빼기">✕</button></div></article>`).join('')+L.map(card).join('');document.querySelectorAll('.ch').forEach(c=>ro.observe(c));
+ document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===who));$('emp').hidden=!!lists[who].length;document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===N));
+}
+let tm;
+const toast=(m,undo)=>{clearTimeout(tm);$('toast').innerHTML=`<span>${esc(m)}</span>${undo?'<button>되돌리기</button>':''}`;$('toast').hidden=false;if(undo)$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo()};tm=setTimeout(()=>$('toast').hidden=true,6000)};
+const has=n=>lists[who].some(m=>m.no===n);
+
+// ---- 저장(구글 시트) ----
+const call=body=>fetch(API,body?{method:'POST',body:JSON.stringify(body)}:{}).then(r=>r.json()).then(r=>{if(!r.ok)throw Error(r.error);return r.list});
+async function sync(){if(saving)return;try{const l=await call();if(saving)return;lists=group(l);$('net').hidden=true;ensure();render()}catch{$('net').hidden=false}}
+function save(op,x,w){saving++;queue=queue.then(()=>call({op,who:w,no:x.no,name:x.name,addr:x.addr,size:x.k})).then(()=>{saving--},e=>{saving--;toast('저장하지 못했습니다. 인터넷 연결을 확인해 주세요.');return sync()})}
+function change(op,x,w=who){
+ lists[w]=op==='remove'?lists[w].filter(m=>m.no!==x.no):[...lists[w],x];who=w;save(op,x,w);ensure();render();
+ if(op==='add')$('c'+x.no).scrollIntoView();
+ toast(`${w} 목록${op==='add'?'에':'에서'} ${x.name} ${op==='add'?'추가':'빼기'} 완료`,()=>change(op==='add'?'remove':'add',x,w))}
+
+// ---- 새로 추가한 단지: 수집 전까지 KB에서 바로 불러온다 ----
+const kb=(p,q)=>fetch('https://api.kbland.kr'+p+'?'+new URLSearchParams(q)).then(r=>r.json()).then(r=>r.dataBody.data);
+const months=(()=>{const d=new Date();d.setDate(1);const o=[];for(let i=0;i<121;i++){o.unshift(d.getFullYear()+String(d.getMonth()+1).padStart(2,'0'));d.setMonth(d.getMonth()-1)}return o})();
+async function live(x){
+ const T=await kb('/land-complex/complex/mpriByType',{단지기본일련번호:x.no}),g={},hh=t=>+t.세대수||0,sum=l=>l.reduce((s,t)=>s+hh(t),0);
+ T.forEach(t=>(g[parseInt(t.전용면적)]??=[]).push(t));
+ const all=Object.keys(g).map(Number).sort((a,b)=>sum(g[b])-sum(g[a])),big=all.filter(k=>sum(g[k])>=100).slice(0,4),keys=[...new Set([...(big.length?big:all.slice(0,4)),...(g[x.k]?[x.k]:[])])].sort((a,b)=>a-b);
+ const today=new Date(),end=today.getFullYear()+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0');
+ const sizes=await Promise.all(keys.map(async k=>{
+  const rep=g[k].reduce((a,b)=>hh(b)>hh(a)?b:a),d=await kb('/land-price/price/PerMn/IntgrationChart',{단지기본일련번호:x.no,면적일련번호:rep.면적일련번호,거래구분:0,조회구분:2,조회시작일:months[0]+'01',조회종료일:end});
+  const v={};(d.시세||[]).forEach(y=>y.items.forEach(i=>{if(i.매매일반거래가)v[i.기준년월]=i}));
+  let ms=months.map(m=>[m,v[m]?.매매일반거래가||null,null,0,[]]);const f=ms.findIndex(m=>m[1]);ms=f<0?ms.slice(-1):ms.slice(f);
+  const now=v[Object.keys(v).sort().at(-1)],ask=d.매물매매최저가?[d.매물매매최저가,d.매물매매최고가]:null,P=g[k].map(t=>+t.공급면적평N),lo=Math.min(...P),hi=Math.max(...P);
+  return {k,py:lo===hi?''+lo:lo+'~'+hi,ms,nv:null,last:null,kb:{lo:now?.매매하한가,hi:now?.매매상한가,ask,n:d.매물매매갯수||0,odd:!!(ask&&now&&ask[0]<now.매매일반거래가*.7)}}}));
+ if(!sizes.length)throw Error('평형 없음');
+ return {no:x.no,name:x.name,addr:x.addr.replace(/시(\S+구)(?=\s|$)/,'시 $1'),th:sum(T),sizes,news:[],live:true}}
+function ensure(){WHO.flatMap(w=>lists[w]).forEach(x=>{if(raw(x.no)||loading.has(x.no)||failed.has(x.no))return;loading.add(x.no);
+ live(x).then(a=>{if(!raw(x.no))ALL.push(a)},()=>failed.add(x.no)).then(()=>{loading.delete(x.no);render()})})}
+
+// ---- 전국 단지 검색 ----
+let st,hits=[];
+$('q').oninput=$('q').onfocus=()=>{clearTimeout(st);const k=$('q').value.trim();if(k.length<2){$('res').hidden=true;return}
+ st=setTimeout(async()=>{let h;try{const d=await kb('/land-complex/serch/intgraSerch',{검색설정명:'SRC_NTOTAL',검색키워드:k,출력갯수:20,페이지설정값:1});h=(d.data?.HSCM?.data||[]).filter(a=>a.COLLECTION==='CRW_HSCM'&&/^\d{1,12}$/.test(a.COMPLEX_NO))}catch{h=null}
+  if($('q').value.trim()!==k)return;hits=h||[];
+  $('res').innerHTML=hits.map((a,i)=>`<div><span><b>${esc(a.HSCM_NM)}</b><small>${esc(a.BUBADDR)}${+a.THS_NUM?` · ${(+a.THS_NUM).toLocaleString()}세대`:''}</small></span><button class="go" data-a="${i}" ${has(a.COMPLEX_NO)?'disabled':''}>${has(a.COMPLEX_NO)?'추가됨':'추가'}</button></div>`).join('')||`<p>${h?'찾는 단지가 없습니다. 이름을 줄여서 검색해 보세요.':'검색하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'}</p>`;
+  $('res').hidden=false},300)};
+
+document.onclick=e=>{const b=e.target.closest('button,a');
+ if(!e.target.closest('.find'))$('res').hidden=true;if(!b)return;
+ if(b.dataset.a){const a=hits[b.dataset.a];$('q').value='';$('res').hidden=true;change('add',{no:a.COMPLEX_NO,name:a.HSCM_NM,addr:a.BUBADDR,k:84})}
+ if(b.dataset.x)change('remove',lists[who].find(m=>m.no===b.dataset.x));
+ if(b.dataset.w){who=b.dataset.w;$('toast').hidden=true;render()}
+ if(b.dataset.s){const y=b.closest('article').getBoundingClientRect().top,[n,k]=b.dataset.s.split('/'),x=lists[who].find(m=>m.no===n);x.k=+k;save('size',x,who);render();const c=$('c'+n);scrollBy(0,c.getBoundingClientRect().top-y);c.querySelector(`[data-s="${b.dataset.s}"]`).focus({preventScroll:true})}
+ if(b.dataset.n){N=+b.dataset.n;render()}
+ if(b.dataset.j){e.preventDefault();$('c'+b.dataset.j).scrollIntoView()}};
+document.onvisibilitychange=()=>{if(!document.hidden)sync()};
+const D=DATA.updated;$('day').textContent=`${D.slice(0,4)}년 ${+D.slice(5,7)}월 ${+D.slice(8,10)}일 ${D.slice(11)} 수집`;
+$('err').hidden=!DATA.errors.length;$('err').textContent='이번에 새로 받지 못해 지난 값이거나 비어 있는 항목: '+DATA.errors.join(', ');
+ensure();render();sync();
+})();
+
+</script>
+</body></html>
